@@ -6,6 +6,7 @@ import { useLenis } from "lenis/react";
 import { useSectionNav } from "@/hooks/useSectionNav";
 import { useActiveSection } from "@/hooks/useActiveSection";
 import { Magnetic } from "@/components/shared/Magnetic";
+import { BrandLogo } from "@/components/shared/BrandLogo";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { NAV_LINKS, PERSONAL, SOCIAL_LINKS } from "@/constants";
 import { lockScroll, unlockScroll } from "@/utils/scrollLock";
@@ -60,28 +61,7 @@ export function Navbar() {
             aria-label="Muhammad Nur Azim — back to top"
             className="flex h-11 items-center gap-3 text-ivory"
           >
-            <svg
-              viewBox="0 0 64 64"
-              fill="none"
-              aria-hidden
-              className="h-8 w-8 shrink-0"
-            >
-              <rect
-                x="2"
-                y="2"
-                width="60"
-                height="60"
-                rx="6"
-                fill="var(--color-void)"
-                stroke="var(--color-ivory)"
-                strokeWidth="3.5"
-              />
-              <path
-                d="M32 12L50 48H39.5L32 32.5L24.5 48H14L32 12Z"
-                fill="var(--color-ivory)"
-              />
-              <path d="M25 38H39L42 44H22L25 38Z" fill="#10B981" />
-            </svg>
+            <BrandLogo className="h-9 w-9 transition-transform duration-300 hover:scale-105" />
             <span className="hidden font-mono text-xs font-medium uppercase tracking-[0.2em] text-ivory sm:inline">
               AZIM HALIM
             </span>

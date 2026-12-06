@@ -1,5 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect x="2" y="2" width="60" height="60" rx="6" fill="#09090B" stroke="#FFFFFF" stroke-width="3.5" />
-  <path d="M32 12L50 48H39.5L32 32.5L24.5 48H14L32 12Z" fill="#FFFFFF" />
-  <path d="M25 38H39L42 44H22L25 38Z" fill="#10B981" />
+  <defs>
+    <linearGradient id="bg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1B212C" />
+      <stop offset="55%" stop-color="#0D1016" />
+      <stop offset="100%" stop-color="#06070A" />
+    </linearGradient>
+    <linearGradient id="bd" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34" />
+      <stop offset="50%" stop-color="#34D399" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.12" />
+    </linearGradient>
+    <linearGradient id="lt" x1="16" y1="12" x2="48" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#CBD5E1" />
+    </linearGradient>
+    <linearGradient id="ac" x1="14" y1="41" x2="52" y2="41" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981" />
+      <stop offset="55%" stop-color="#34D399" />
+      <stop offset="100%" stop-color="#22D3EE" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#bg)" stroke="url(#bd)" stroke-width="2" />
+  <path d="M34.6 15.2L49.2 47.4C49.7 48.5 48.9 49.8 47.7 49.8H42.3C41.5 49.8 40.8 49.3 40.5 48.6L29.1 23.1L34.6 15.2Z" fill="url(#lt)" opacity="0.88" />
+  <path d="M15.8 39.2H47.6C48.8 39.2 49.6 40.4 49.1 41.5L47.7 44.6C47.4 45.2 46.8 45.6 46.1 45.6H17.3C16.1 45.6 15.3 44.4 15.8 43.3L15.8 39.2Z" fill="url(#ac)" />
+  <path d="M27.6 37.8L22.5 48.8" stroke="#0A0D12" stroke-width="5.4" stroke-linecap="round" />
+  <path d="M30.4 14.2C31.1 12.8 33.1 12.8 33.8 14.2L36.2 19.2L23.5 48.6C23.2 49.3 22.5 49.8 21.7 49.8H16.3C15.1 49.8 14.3 48.5 14.8 47.4L30.4 14.2Z" fill="#FFFFFF" />
 </svg>
