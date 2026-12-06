@@ -1,12 +1,10 @@
-import { useState } from "react";
-import { motion } from "framer-motion";
+import { useRef, useState } from "react";
 import { Maximize2 } from "lucide-react";
 import { SectionHeading } from "@/components/shared/SectionHeading";
 import { Lightbox, type LightboxImage } from "@/components/shared/Lightbox";
+import { gsap, useGSAP, MOTION_MEDIA } from "@/utils/gsap";
 import feedbackOne from "@/assets/images/customer-feedback-01.jpg";
 import feedbackTwo from "@/assets/images/customer-feedback-02.jpg";
-
-const EASE = [0.16, 1, 0.3, 1] as const;
 
 const FEEDBACK = [
   {
@@ -29,10 +27,37 @@ const LIGHTBOX_IMAGES: LightboxImage[] = FEEDBACK.map(({ image, caption }) => ({
 }));
 
 export function CustomerFeedback() {
+  const sectionRef = useRef<HTMLElement>(null);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add(MOTION_MEDIA.motion, () => {
+        const tl = gsap.timeline({
+          defaults: { duration: 0.8, ease: "power3.out" },
+          scrollTrigger: {
+            trigger: ".feedback-grid",
+            start: "top 84%",
+            once: true,
+          },
+        });
+
+        tl.from(".feedback-card", { y: 32, opacity: 0, stagger: 0.14 })
+          .from(".feedback-img", { scale: 1.06, duration: 0.95, stagger: 0.14 }, "<0.05")
+          .from(".feedback-quote", { y: 16, opacity: 0, duration: 0.65, stagger: 0.14 }, "-=0.55");
+      });
+    },
+    { scope: sectionRef }
+  );
+
   return (
-    <section id="customer-feedback" className="relative border-b border-border py-28 sm:py-36">
+    <section
+      ref={sectionRef}
+      id="customer-feedback"
+      className="relative border-b border-border py-28 sm:py-36"
+    >
       <div className="relative mx-auto max-w-7xl px-6 sm:px-8 lg:px-12">
         <SectionHeading
           eyebrow="Client Proof"
@@ -40,17 +65,13 @@ export function CustomerFeedback() {
           description="Direct messages shared by clients after completed deliveries. Personal and transaction details remain redacted for privacy."
         />
 
-        <div className="mt-16 grid grid-cols-1 border-l border-t border-border md:grid-cols-2">
+        <div className="feedback-grid mt-16 grid grid-cols-1 border-l border-t border-border md:grid-cols-2">
           {FEEDBACK.map((feedback, index) => {
             const num = String(index + 1).padStart(2, "0");
             return (
-              <motion.article
+              <article
                 key={feedback.image}
-                initial={{ opacity: 0, y: 28 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.7, delay: index * 0.1, ease: EASE }}
-                className="flex flex-col justify-between border-b border-r border-border bg-void/65 p-6 backdrop-blur-sm sm:p-9"
+                className="feedback-card flex flex-col justify-between border-b border-r border-border bg-void/65 p-6 backdrop-blur-sm sm:p-9"
               >
                 <div>
                   <div className="mb-5 flex items-center justify-between font-mono text-xs uppercase tracking-[0.2em] text-fog">
@@ -68,7 +89,7 @@ export function CustomerFeedback() {
                       src={feedback.image}
                       alt={feedback.caption}
                       loading="lazy"
-                      className="w-full transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+                      className="feedback-img w-full transition-transform duration-700 ease-out group-hover:scale-[1.02]"
                     />
                     <span
                       aria-hidden
@@ -79,7 +100,7 @@ export function CustomerFeedback() {
                   </button>
                 </div>
 
-                <div className="mt-7 border-t border-border pt-6">
+                <div className="feedback-quote mt-7 border-t border-border pt-6">
                   <blockquote className="text-balance font-display text-xl font-bold uppercase leading-snug tracking-tight text-ivory sm:text-2xl">
                     “{feedback.quote}”
                   </blockquote>
@@ -88,7 +109,7 @@ export function CustomerFeedback() {
                     <span>Malaysia</span>
                   </div>
                 </div>
-              </motion.article>
+              </article>
             );
           })}
         </div>

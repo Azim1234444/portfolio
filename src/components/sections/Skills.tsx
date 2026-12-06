@@ -1,9 +1,8 @@
-import { motion } from "framer-motion";
+import { useRef } from "react";
 import { SectionHeading } from "@/components/shared/SectionHeading";
 import { SKILLS } from "@/data/skills";
 import type { SkillCategory } from "@/types";
-
-const EASE = [0.16, 1, 0.3, 1] as const;
+import { gsap, ScrollTrigger, useGSAP, MOTION_MEDIA } from "@/utils/gsap";
 
 const CATEGORY_DESCRIPTIONS: Record<string, string> = {
   Frontend:
@@ -22,9 +21,96 @@ const CATEGORY_DESCRIPTIONS: Record<string, string> = {
     "Version control, development environments, systems diagrams, and multimedia post-production.",
 };
 
+const MARQUEE_STACK = [
+  "REACT",
+  "TYPESCRIPT",
+  "NEXT.JS",
+  "GSAP",
+  "THREE.JS",
+  "LARAVEL",
+  "UNITY 3D",
+  "TAILWIND CSS",
+  "NODE.JS",
+  "MYSQL",
+  "FLUTTER",
+  "FIGMA",
+];
+
 export function Skills() {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add(MOTION_MEDIA.motion, () => {
+        // Infinite kinetic marquee that responds smoothly to scroll velocity
+        const marqueeTween = gsap.to(".skills-marquee-track", {
+          xPercent: -50,
+          duration: 26,
+          ease: "none",
+          repeat: -1,
+        });
+
+        let resetTimer: gsap.core.Tween | null = null;
+        ScrollTrigger.create({
+          trigger: sectionRef.current,
+          start: "top bottom",
+          end: "bottom top",
+          onUpdate: (self) => {
+            const boost = gsap.utils.clamp(1, 3.2, 1 + Math.abs(self.getVelocity()) / 700);
+            const dir = self.direction === -1 ? -1 : 1;
+            gsap.to(marqueeTween, {
+              timeScale: boost * dir,
+              duration: 0.2,
+              overwrite: true,
+            });
+            resetTimer?.kill();
+            resetTimer = gsap.to(marqueeTween, {
+              timeScale: dir,
+              duration: 0.65,
+              delay: 0.15,
+              ease: "power2.out",
+            });
+          },
+        });
+
+        // 3D perspective lift batch wave for hairline matrix cells
+        const cells = gsap.utils.toArray<HTMLElement>(".skill-cell");
+        gsap.set(cells, {
+          opacity: 0,
+          y: 40,
+          rotateX: 9,
+          scale: 0.96,
+          transformPerspective: 900,
+          transformOrigin: "50% 0%",
+        });
+
+        ScrollTrigger.batch(cells, {
+          start: "top 86%",
+          once: true,
+          interval: 0.1,
+          batchMax: 3,
+          onEnter: (batch) => {
+            gsap.to(batch, {
+              opacity: 1,
+              y: 0,
+              rotateX: 0,
+              scale: 1,
+              duration: 0.85,
+              stagger: 0.09,
+              ease: "power3.out",
+              overwrite: true,
+            });
+          },
+        });
+      });
+    },
+    { scope: sectionRef }
+  );
+
   return (
-    <section id="skills" className="relative border-b border-border py-28 sm:py-36">
+    <section ref={sectionRef} id="skills" className="relative border-b border-border py-28 sm:py-36">
       <div className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-12">
         <SectionHeading
           eyebrow="What I Do"
@@ -32,8 +118,30 @@ export function Skills() {
           description="Full-stack web development, enterprise business systems, and interactive 3D engineering — structured for reliability and speed."
         />
 
+        {/* Scroll-velocity-reactive kinetic tech marquee */}
+        <div
+          aria-hidden
+          className="mt-14 overflow-hidden border-y border-border bg-void/50 py-3.5"
+        >
+          <div className="skills-marquee-track flex w-max items-center will-change-transform">
+            {[0, 1].map((dup) => (
+              <div key={dup} className="flex shrink-0 items-center">
+                {MARQUEE_STACK.map((item) => (
+                  <span
+                    key={`${dup}-${item}`}
+                    className="inline-flex items-center font-mono text-xs uppercase tracking-[0.26em] text-mist"
+                  >
+                    <span className="px-5">{item}</span>
+                    <span className="h-1 w-1 rounded-full bg-ivory/40" />
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+
         {/* Architectural 1px Hairline Matrix inspired by reference */}
-        <div className="mt-16 grid grid-cols-1 border-l border-t border-border sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-12 grid grid-cols-1 border-l border-t border-border sm:grid-cols-2 lg:grid-cols-3">
           {SKILLS.map((category, i) => (
             <SkillCategoryCell key={category.title} category={category} index={i} />
           ))}
@@ -57,13 +165,7 @@ function SkillCategoryCell({
     "Production tools and technologies used across client and engineering projects.";
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.65, delay: (index % 3) * 0.08, ease: EASE }}
-      className="group flex flex-col justify-between border-b border-r border-border bg-void/65 p-7 backdrop-blur-sm transition-colors duration-300 hover:bg-void/80 sm:p-9"
-    >
+    <div className="skill-cell group flex flex-col justify-between border-b border-r border-border bg-void/65 p-7 backdrop-blur-sm transition-colors duration-300 hover:bg-void/80 sm:p-9">
       <div>
         <div className="flex items-center justify-between font-mono text-xs text-fog">
           <span>{num}</span>
@@ -89,6 +191,6 @@ function SkillCategoryCell({
           </span>
         ))}
       </div>
-    </motion.div>
+    </div>
   );
 }

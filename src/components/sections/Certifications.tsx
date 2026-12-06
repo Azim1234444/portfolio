@@ -1,19 +1,60 @@
-import { useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { useRef, useState } from "react";
 import { BadgeCheck, ExternalLink } from "lucide-react";
 import { SectionHeading } from "@/components/shared/SectionHeading";
 import { Button } from "@/components/ui/button";
 import { CERTIFICATIONS } from "@/data/certifications";
-
-const EASE = [0.16, 1, 0.3, 1] as const;
+import { gsap, ScrollTrigger, useGSAP, MOTION_MEDIA } from "@/utils/gsap";
 
 export function Certifications() {
+  const sectionRef = useRef<HTMLElement>(null);
   const [showAll, setShowAll] = useState(false);
-  const reduceMotion = useReducedMotion();
   const visibleCertifications = showAll ? CERTIFICATIONS : CERTIFICATIONS.slice(0, 6);
 
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add(MOTION_MEDIA.motion, () => {
+        const freshCards = gsap.utils
+          .toArray<HTMLElement>(".cert-card")
+          .filter((el) => el.dataset.gsapAnimated !== "true");
+
+        if (freshCards.length > 0) {
+          gsap.set(freshCards, { opacity: 0, y: 26 });
+
+          ScrollTrigger.batch(freshCards, {
+            start: "top 88%",
+            once: true,
+            interval: 0.1,
+            batchMax: 3,
+            onEnter: (batch) => {
+              batch.forEach((el) => {
+                (el as HTMLElement).dataset.gsapAnimated = "true";
+              });
+              gsap.to(batch, {
+                opacity: 1,
+                y: 0,
+                duration: 0.7,
+                stagger: 0.07,
+                ease: "power3.out",
+                overwrite: true,
+              });
+            },
+          });
+        }
+
+        ScrollTrigger.refresh();
+      });
+    },
+    { scope: sectionRef, dependencies: [showAll] }
+  );
+
   return (
-    <section id="certifications" className="relative border-b border-border py-28 sm:py-36">
+    <section
+      ref={sectionRef}
+      id="certifications"
+      className="relative border-b border-border py-28 sm:py-36"
+    >
       <div className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-12">
         <SectionHeading
           eyebrow="Recognition"
@@ -27,13 +68,9 @@ export function Certifications() {
             const isCoursera = cert.credentialUrl?.includes("coursera.org");
 
             return (
-              <motion.article
+              <article
                 key={`${cert.title}-${cert.year}`}
-                initial={reduceMotion ? false : { opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.25 }}
-                transition={{ duration: 0.65, delay: Math.min(i, 5) * 0.07, ease: EASE }}
-                className="group flex flex-col justify-between border-b border-r border-border bg-void/65 backdrop-blur-sm transition-colors duration-300 hover:bg-void/80"
+                className="cert-card group flex flex-col justify-between border-b border-r border-border bg-void/65 backdrop-blur-sm transition-colors duration-300 hover:bg-void/80"
               >
                 <a
                   href={cert.certificateUrl ?? cert.image}
@@ -99,7 +136,7 @@ export function Certifications() {
                     </a>
                   )}
                 </div>
-              </motion.article>
+              </article>
             );
           })}
         </div>

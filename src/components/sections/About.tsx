@@ -1,47 +1,146 @@
-import { motion } from "framer-motion";
+import { useRef } from "react";
 import { SectionHeading } from "@/components/shared/SectionHeading";
-import { FadeIn } from "@/components/shared/RevealText";
+import { VisionPortrait } from "@/components/shared/VisionPortrait";
 import { useCountUp } from "@/hooks/useCountUp";
 import { PERSONAL } from "@/constants";
 import { STATS } from "@/data/stats";
 import { EDUCATION } from "@/data/education";
-import profileImg from "@/assets/images/profile.webp";
-
-const EASE = [0.16, 1, 0.3, 1] as const;
+import { gsap, useGSAP, MOTION_MEDIA } from "@/utils/gsap";
 
 export function About() {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add(MOTION_MEDIA.motion, () => {
+        // Curtain wipe reveal on portrait card
+        gsap.fromTo(
+          ".about-portrait-card",
+          { clipPath: "inset(14% 0% 14% 0%)", y: 40, opacity: 0 },
+          {
+            clipPath: "inset(0% 0% 0% 0%)",
+            y: 0,
+            opacity: 1,
+            duration: 1.05,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: ".about-portrait-card",
+              start: "top 85%",
+              once: true,
+            },
+          }
+        );
+
+        gsap.from(".about-portrait-img", {
+          scale: 1.05,
+          duration: 1.05,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: ".about-portrait-card",
+            start: "top 85%",
+            once: true,
+          },
+        });
+
+        // Scroll-scrubbed word-by-word reading illumination on bio
+        gsap.fromTo(
+          ".about-bio-word",
+          { opacity: 0.22 },
+          {
+            opacity: 1,
+            stagger: 0.04,
+            ease: "none",
+            scrollTrigger: {
+              trigger: ".about-bio",
+              start: "top 84%",
+              end: "bottom 52%",
+              scrub: 0.45,
+            },
+          }
+        );
+
+        gsap.from(".about-stat-card", {
+          y: 30,
+          opacity: 0,
+          scale: 0.96,
+          duration: 0.75,
+          stagger: 0.09,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: ".about-stats-grid",
+            start: "top 85%",
+            once: true,
+          },
+        });
+
+        gsap.from(".about-edu-header", {
+          y: 18,
+          opacity: 0,
+          duration: 0.65,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: ".about-edu-header",
+            start: "top 88%",
+            once: true,
+          },
+        });
+
+        gsap.from(".about-edu-item", {
+          y: 32,
+          opacity: 0,
+          duration: 0.8,
+          stagger: 0.14,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: ".about-edu-list",
+            start: "top 84%",
+            once: true,
+          },
+        });
+      });
+    },
+    { scope: sectionRef }
+  );
+
+  const bioWords = PERSONAL.bio.split(" ");
+
   return (
-    <section id="about" className="relative border-b border-border py-28 sm:py-36">
+    <section ref={sectionRef} id="about" className="relative border-b border-border py-28 sm:py-36">
       <div className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-12">
         <SectionHeading eyebrow="Profile" title="The Engineer Behind the Work" />
 
         <div className="mt-16 grid grid-cols-1 gap-14 lg:grid-cols-[0.78fr_1.22fr] lg:gap-16">
-          <FadeIn className="relative mx-auto w-full max-w-sm lg:mx-0">
-            <ProfilePortrait />
-          </FadeIn>
+          <div className="about-portrait-card relative mx-auto w-full max-w-sm lg:mx-0">
+            <VisionPortrait />
+          </div>
 
           <div>
-            <FadeIn delay={0.1}>
-              <p className="text-justify text-base leading-relaxed text-mist sm:text-lg">
-                {PERSONAL.bio}
-              </p>
-            </FadeIn>
+            <p className="about-bio text-justify text-base leading-relaxed text-ivory sm:text-lg">
+              {bioWords.map((word, idx) => (
+                <span key={`${word}-${idx}`} className="about-bio-word inline">
+                  {word}
+                  {idx < bioWords.length - 1 ? " " : ""}
+                </span>
+              ))}
+            </p>
 
             {/* Architectural 1px hairline stats bar */}
-            <div className="mt-12 grid grid-cols-2 divide-x divide-y divide-border border border-border bg-void/65 backdrop-blur-sm sm:grid-cols-4 sm:divide-y-0">
-              {STATS.map((stat, i) => (
-                <StatCard key={stat.label} {...stat} delay={i * 0.08} />
+            <div className="about-stats-grid mt-12 grid grid-cols-2 divide-x divide-y divide-border border border-border bg-void/65 backdrop-blur-sm sm:grid-cols-4 sm:divide-y-0">
+              {STATS.map((stat) => (
+                <StatCard key={stat.label} {...stat} />
               ))}
             </div>
 
             {/* Education Ledger */}
             <div className="mt-16 border-t border-border pt-12">
-              <FadeIn className="mb-8 flex items-center justify-between">
+              <div className="about-edu-header mb-8 flex items-center justify-between">
                 <p className="font-mono text-xs uppercase tracking-[0.22em] text-fog">
                   Academic Background
                 </p>
                 <span className="font-mono text-xs text-fog">UiTM</span>
-              </FadeIn>
+              </div>
               <EducationTimeline />
             </div>
           </div>
@@ -51,65 +150,16 @@ export function About() {
   );
 }
 
-function ProfilePortrait() {
-  return (
-    <div className="group overflow-hidden rounded-sm border border-border bg-void/65 backdrop-blur-sm">
-      <div className="flex items-center justify-between border-b border-border bg-void/75 px-4 py-2.5">
-        <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-fog">
-          ID · AZIM HALIM
-        </span>
-        <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-emerald-400">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Active
-        </span>
-      </div>
-
-      <div className="relative aspect-[4/5] w-full overflow-hidden bg-ink">
-        <img
-          src={profileImg}
-          alt={PERSONAL.name}
-          className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-        />
-        <div
-          aria-hidden
-          className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent"
-        />
-        <div className="absolute inset-x-0 bottom-0 p-5">
-          <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-white/70">
-            Based in
-          </p>
-          <p className="mt-1 font-display text-sm font-semibold uppercase tracking-wide text-white">
-            Johor &amp; Selangor, Malaysia
-          </p>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-3 divide-x divide-border border-t border-border bg-void/65 font-mono text-[11px] uppercase tracking-[0.16em] text-mist">
-        <span className="py-2.5 text-center">Full Stack</span>
-        <span className="py-2.5 text-center">Systems</span>
-        <span className="py-2.5 text-center">3D / Unity</span>
-      </div>
-    </div>
-  );
-}
-
 function StatCard({
   label,
   value,
   suffix,
   decimals,
-  delay,
-}: (typeof STATS)[number] & { delay: number }) {
+}: (typeof STATS)[number]) {
   const { ref, value: animated } = useCountUp({ end: value, decimals });
 
   return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.4 }}
-      transition={{ duration: 0.6, delay, ease: EASE }}
-      className="bg-surface/50 px-5 py-6"
-    >
+    <div ref={ref} className="about-stat-card bg-surface/50 px-5 py-6">
       <p className="font-display text-3xl font-bold tabular-nums tracking-tight text-ivory sm:text-4xl">
         {decimals ? animated.toFixed(decimals) : Math.round(animated)}
         <span className="text-mist">{suffix}</span>
@@ -117,21 +167,17 @@ function StatCard({
       <p className="mt-2 font-mono text-[10.5px] uppercase tracking-[0.18em] text-fog">
         {label}
       </p>
-    </motion.div>
+    </div>
   );
 }
 
 function EducationTimeline() {
   return (
-    <ol className="divide-y divide-border border-y border-border">
+    <ol className="about-edu-list divide-y divide-border border-y border-border">
       {EDUCATION.map((edu, i) => (
-        <motion.li
+        <li
           key={edu.degree}
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.65, delay: i * 0.12, ease: EASE }}
-          className="grid grid-cols-1 gap-4 py-7 sm:grid-cols-[0.34fr_0.66fr] sm:gap-8"
+          className="about-edu-item grid grid-cols-1 gap-4 py-7 sm:grid-cols-[0.34fr_0.66fr] sm:gap-8"
         >
           <div>
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-ivory">
@@ -152,7 +198,7 @@ function EducationTimeline() {
             </p>
             <p className="mt-3 text-justify text-sm leading-relaxed text-mist">{edu.detail}</p>
           </div>
-        </motion.li>
+        </li>
       ))}
     </ol>
   );

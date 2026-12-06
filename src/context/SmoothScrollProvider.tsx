@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useRef, type ReactNode } from "react";
 import { ReactLenis, type LenisRef } from "lenis/react";
-import gsap from "gsap";
+import { gsap, ScrollTrigger } from "@/utils/gsap";
 
 interface SmoothScrollContextValue {
   scrollTo: (target: string | number | HTMLElement, options?: Record<string, unknown>) => void;
@@ -21,9 +21,25 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
     function raf(time: number) {
       lenisRef.current?.lenis?.raf(time * 1000);
     }
+
+    const lenis = lenisRef.current?.lenis;
+    lenis?.on("scroll", ScrollTrigger.update);
+
     gsap.ticker.add(raf);
     gsap.ticker.lagSmoothing(0);
-    return () => gsap.ticker.remove(raf);
+
+    let cancelled = false;
+    if (typeof document !== "undefined" && document.fonts?.ready) {
+      void document.fonts.ready.then(() => {
+        if (!cancelled) ScrollTrigger.refresh();
+      });
+    }
+
+    return () => {
+      cancelled = true;
+      lenis?.off("scroll", ScrollTrigger.update);
+      gsap.ticker.remove(raf);
+    };
   }, []);
 
   const scrollTo: SmoothScrollContextValue["scrollTo"] = (target, options) => {
